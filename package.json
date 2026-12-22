@@ -12,6 +12,7 @@
     "logs": "wrangler tail --config worker/wrangler.toml"
   },
   "devDependencies": {
+    "playwright-core": "^1.66.1",
     "wrangler": "^4.0.0"
   },
   "engines": {
