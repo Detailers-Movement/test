@@ -10,7 +10,7 @@
  *
  * Code for one page:    between <!-- tracking:page --> and <!-- tracking:end --> in that page
  * Code for every page:  templates/head-code.html (optional, empty by default)
- * Then publish it like any change: git add, commit, push, pull request.
+ * Then put it online: git add -A && git commit -m "Update tracking" && git push
  */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -217,7 +217,7 @@ const PAGE = `<!DOCTYPE html>
     <button id="done" class="ghost">Xong</button>
     <span id="status"></span>
   </div>
-  <p class="hint">Lưu xong, đưa lên mạng: <code>git add -A</code> → <code>git commit -m "Update tracking"</code> → <code>git push</code> → mở pull request.</p>
+  <p class="hint">Lưu xong, đưa lên mạng: <code>git add -A && git commit -m "Update tracking" && git push</code></p>
 </main>
 <script>
 (function () {
@@ -282,7 +282,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const page = process.argv.slice(2).find((a) => !a.startsWith('-'));
     if (page && !listPages().includes(page)) warn(`Không có trang sites/${page}/: chọn trang trong danh sách.`);
     await editTracking({ page });
-    console.log(`\n  Đưa lên mạng: ${bold('git add -A && git commit -m "Update tracking" && git push')}, rồi mở pull request.\n`);
+    console.log(`\n  Đưa lên mạng: ${bold('git add -A && git commit -m "Update tracking" && git push')}\n`);
     process.exit(0);
   }
 }

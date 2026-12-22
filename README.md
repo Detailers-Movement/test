@@ -105,7 +105,7 @@ npm run tracking                  # chọn trang trong danh sách
 npm run tracking -- window-tint   # mở sẵn trang window-tint
 ```
 
-Lệnh mở một cửa sổ riêng như một ứng dụng bằng Playwright (dùng Edge/Chrome có sẵn trên máy, không tải thêm trình duyệt; không có thanh địa chỉ): chọn landing page, dán code của trang đó (Google tag `G-...`, Google Tag Manager, Meta Pixel, GHL tracking), bấm **Lưu**, rồi **Xong** (hoặc đóng cửa sổ). Đóng khi chưa lưu thì cửa sổ hỏi lại. Code nằm trong `<head>` của đúng trang đó, giữa `<!-- tracking:page -->` và `<!-- tracking:end -->` (sửa tay ở đó cũng được). Đưa lên mạng như mọi thay đổi khác: commit, push, pull request.
+Lệnh mở một cửa sổ riêng như một ứng dụng bằng Playwright (dùng Edge/Chrome có sẵn trên máy, không tải thêm trình duyệt; không có thanh địa chỉ): chọn landing page, dán code của trang đó (Google tag `G-...`, Google Tag Manager, Meta Pixel, GHL tracking), bấm **Lưu**, rồi **Xong** (hoặc đóng cửa sổ). Đóng khi chưa lưu thì cửa sổ hỏi lại. Code nằm trong `<head>` của đúng trang đó, giữa `<!-- tracking:page -->` và `<!-- tracking:end -->` (sửa tay ở đó cũng được). Đưa lên mạng: `git add -A && git commit -m "Update tracking" && git push`.
 
 `npm run new-page` hỏi tracking cho trang vừa tạo; `npm run setup` cũng hỏi ở bước cuối. Ô **Dùng chung cho tất cả trang** (tuỳ chọn, thường để trống, lưu ở `templates/head-code.html`) chỉ dùng khi một mã phải có trên mọi trang.
 
