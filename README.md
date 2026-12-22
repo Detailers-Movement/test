@@ -98,22 +98,18 @@ Widget nặng (vd. Elfsight reviews): dùng `<div class="elfsight-app-..." data-
 
 ## Mã tracking trong `<head>` (Google, Facebook Pixel, GHL...)
 
-Giống **Tracking & scripts › Head tracking code** của funnel GHL:
+Giống **Tracking & scripts › Head tracking code** của funnel GHL. **Mỗi landing page có tracking riêng.**
 
 ```bash
-npm run tracking
+npm run tracking                  # chọn trang trong danh sách
+npm run tracking -- window-tint   # mở sẵn trang window-tint
 ```
 
-Lệnh mở một trang trên máy với ô nhập:
+Lệnh mở một trang trên máy: chọn landing page, dán code của trang đó (Google tag `G-...`, Google Tag Manager, Meta Pixel, GHL tracking), bấm **Lưu**, rồi **Xong**. Code nằm trong `<head>` của đúng trang đó, giữa `<!-- tracking:page -->` và `<!-- tracking:end -->` (sửa tay ở đó cũng được). Đưa lên mạng như mọi thay đổi khác: commit, push, pull request.
 
-| Ô | Gắn vào |
-|---|---|
-| **Tất cả trang** | Mọi landing page, kể cả trang tạo sau này bằng `npm run new-page`. Lưu ở `templates/head-code.html` |
-| **Chỉ một trang** | Chọn trang, dán code riêng cho trang đó |
+`npm run new-page` hỏi tracking cho trang vừa tạo; `npm run setup` cũng hỏi ở bước cuối. Ô **Dùng chung cho tất cả trang** (tuỳ chọn, thường để trống, lưu ở `templates/head-code.html`) chỉ dùng khi một mã phải có trên mọi trang.
 
-Dán code (Google tag `G-...`, Google Tag Manager, Meta Pixel, GHL tracking), bấm **Lưu**, rồi **Xong**. Code nằm trong `<head>` của từng trang, giữa `<!-- tracking:all -->` và `<!-- tracking:end -->` (sửa tay ở đó cũng được). Đưa lên mạng như mọi thay đổi khác: commit, push, pull request.
-
-`npm run setup` cũng hỏi bước này ở cuối. Khi khách gửi form thành công, form tự gửi sự kiện cho tracking đã gắn: `generate_lead` (Google tag), `Lead` (Meta Pixel), `quote_form_submit` (GTM dataLayer).
+Khi khách gửi form thành công, form tự gửi sự kiện cho tracking của trang: `generate_lead` (Google tag), `Lead` (Meta Pixel), `quote_form_submit` (GTM dataLayer).
 
 ---
 
@@ -157,7 +153,7 @@ Tên miền riêng: mỗi repo GitHub Pages gắn được một tên miền (re
 |---|---|
 | `npm run setup` | Cài đặt hoặc cập nhật cấu hình |
 | `npm run new-page` | Thêm landing page |
-| `npm run tracking` | Thêm/sửa mã tracking trong `<head>` (Google, Pixel, GHL...) |
+| `npm run tracking` | Thêm/sửa mã tracking riêng từng trang (Google, Pixel, GHL...) |
 | `npm run dev` | Xem thử trên máy |
 | `npm run deploy:worker` | Deploy lại Worker sau khi sửa `worker/` |
 | `npm run logs` | Xem log Worker trực tiếp (lead đến, lỗi GHL) |

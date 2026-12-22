@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /*
  * Head tracking code (Google tag, GTM, Meta Pixel, GHL tracking...), like GHL's
- * Settings › Tracking & scripts › Head tracking code.
+ * Settings › Tracking & scripts › Head tracking code. Each landing page has its own tracking.
  *
- *   npm run tracking            opens a page on this computer with input boxes:
- *                               one for every page, one per landing page. Save writes the code
- *                               into <head> of the pages.
- *   npm run tracking -- --sync  only writes templates/head-code.html into every page again
+ *   npm run tracking                  opens a page on this computer with input boxes: pick a landing
+ *                                     page, paste its code, Save writes it into that page's <head>
+ *   npm run tracking -- window-tint   the same, with that page already picked
+ *   npm run tracking -- --sync        only writes templates/head-code.html into every page again
  *
- * Code for every page:  templates/head-code.html
  * Code for one page:    between <!-- tracking:page --> and <!-- tracking:end --> in that page
+ * Code for every page:  templates/head-code.html (optional, empty by default)
  * Then publish it like any change: git add, commit, push, pull request.
  */
 import { spawn } from 'node:child_process';
@@ -24,10 +24,10 @@ import {
 const PORT = 8100;
 
 /** Open the editor in the browser; resolves when the person presses "Done" (or Ctrl+C). */
-export function editTracking() {
+export function editTracking({ page } = {}) {
   closeReader();
   const key = randomBytes(16).toString('hex'); // only the page we open can save
-  const url = `http://localhost:${PORT}/?key=${key}`;
+  const url = `http://localhost:${PORT}/?key=${key}${page ? `&page=${encodeURIComponent(page)}` : ''}`;
 
   return new Promise((resolve) => {
     const server = http.createServer(async (req, res) => {
@@ -87,7 +87,7 @@ export function editTracking() {
 
 function openBrowser(url) {
   const [cmd, args] =
-    process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', url.replace(/&/g, '^&')]]
+    process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
     : process.platform === 'darwin' ? ['open', [url]]
     : ['xdg-open', [url]];
   try {
@@ -130,16 +130,16 @@ const PAGE = `<!DOCTYPE html>
   <p class="sub">Add third-party tracking and analytics scripts to your landing pages. Code is placed inside <code>&lt;head&gt;</code>.</p>
 
   <section>
-    <h2>Head tracking code: tất cả trang</h2>
-    <p class="hint">Gắn vào mọi landing page, kể cả trang tạo sau này. Vd. Google tag (G-...), Google Tag Manager, Meta Pixel, GHL tracking.</p>
-    <textarea id="all" spellcheck="false" placeholder="<!-- Google tag (gtag.js) -->&#10;<script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-...&quot;></script>&#10;..."></textarea>
+    <h2>Head tracking code của trang</h2>
+    <p class="hint">Mỗi landing page có tracking riêng. Chọn trang, dán code của trang đó: Google tag (G-...), Google Tag Manager, Meta Pixel, GHL tracking...</p>
+    <select id="page"></select>
+    <textarea id="one" spellcheck="false" placeholder="<!-- Google tag (gtag.js) -->&#10;<script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-...&quot;></script>&#10;..."></textarea>
   </section>
 
   <section>
-    <h2>Head tracking code: chỉ một trang</h2>
-    <p class="hint">Chọn trang, dán code chỉ dành cho trang đó (vd. pixel của một chiến dịch). Đặt sau code chung.</p>
-    <select id="page"></select>
-    <textarea id="one" spellcheck="false"></textarea>
+    <h2>Dùng chung cho tất cả trang <small style="font-weight:400;color:#5b6472">(tuỳ chọn)</small></h2>
+    <p class="hint">Chỉ dùng khi một mã phải có trên mọi trang, kể cả trang tạo sau này. Thường để trống.</p>
+    <textarea id="all" spellcheck="false" style="min-height:100px"></textarea>
   </section>
 
   <div class="bar">
@@ -164,7 +164,10 @@ const PAGE = `<!DOCTYPE html>
       ? names.map(function (n) { return '<option value="' + n + '">/' + n + '/</option>'; }).join('')
       : '<option value="">(chưa có trang nào)</option>';
     $('one').disabled = !names.length;
-    $('one').value = names.length ? d.pages[names[0]] : '';
+    var wanted = new URLSearchParams(location.search).get('page');
+    if (wanted && names.indexOf(wanted) >= 0) $('page').value = wanted;
+    $('one').value = names.length ? d.pages[$('page').value] : '';
+    $('one').focus();
   });
 
   $('page').addEventListener('change', function () { $('one').value = data.pages[this.value] || ''; });
@@ -195,7 +198,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (const name of missing) warn(`sites/${name}/index.html không có </head>: chưa gắn được`);
   } else {
     syncHeadCode(); // every page gets its tracking block, so the editor shows them all
-    await editTracking();
+    const page = process.argv.slice(2).find((a) => !a.startsWith('-'));
+    if (page && !listPages().includes(page)) warn(`Không có trang sites/${page}/: chọn trang trong danh sách.`);
+    await editTracking({ page });
     console.log(`\n  Đưa lên mạng: ${bold('git add -A && git commit -m "Update tracking" && git push')}, rồi mở pull request.\n`);
     process.exit(0);
   }

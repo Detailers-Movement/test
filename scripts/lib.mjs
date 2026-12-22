@@ -327,7 +327,7 @@ export function createPage(name, service, phone, brand) {
 const HEAD_ALL = '<!-- tracking:all (every page, edit with npm run tracking) -->';
 const HEAD_PAGE = '<!-- tracking:page (this page only) -->';
 const HEAD_END = '<!-- tracking:end -->';
-const HEAD_BLOCK = /[ \t]*<!-- tracking:all[^>]*-->([\s\S]*?)<!-- tracking:page[^>]*-->([\s\S]*?)<!-- tracking:end -->\n?/;
+const HEAD_BLOCK = /[ \t]*<!-- tracking:all[^>]*-->([\s\S]*?)<!-- tracking:page[^>]*-->([\s\S]*?)<!-- tracking:end -->(?:\r?\n)?/;
 
 const trimCode = (code) => String(code ?? '').replace(/\r\n/g, '\n').trim();
 
@@ -355,7 +355,11 @@ export function writePageHeadCode(name, { all, page } = {}) {
   const current = html.match(HEAD_BLOCK);
   const allCode = trimCode(all ?? current?.[1]);
   const pageCode = trimCode(page ?? current?.[2]);
-  const block = [HEAD_ALL, allCode, HEAD_PAGE, pageCode, HEAD_END].filter((s, i) => s || i % 2 === 0).join('\n') + '\n';
+  const eol = html.includes('\r\n') ? '\r\n' : '\n'; // keep the file's own line endings (Windows: CRLF)
+  const block = [HEAD_ALL, allCode, HEAD_PAGE, pageCode, HEAD_END]
+    .filter((s, i) => s || i % 2 === 0)
+    .join('\n')
+    .replace(/\n/g, eol) + eol;
   let next;
   if (current) next = html.replace(HEAD_BLOCK, () => block);
   else if (/<\/head>/i.test(html)) next = html.replace(/<\/head>/i, (m) => `${block}${m}`);

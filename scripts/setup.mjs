@@ -16,7 +16,7 @@ import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'nod
 import path from 'node:path';
 import {
   NPM, PATHS, ROOT, ask, askSecret, bold, choose, closeReader, confirm, createPage, cyan, dim, fail, ghl,
-  listPages, ok, p, quiet, readDevVars, readHeadCode, readState, readToml, run, setFailHint, setWorkerUrl, slug,
+  listPages, ok, p, quiet, readDevVars, readState, readToml, run, setFailHint, setWorkerUrl, slug,
   step, syncHeadCode, tomlGet, tomlSet, warn, writeDevVar, writeSiteIndex, writeState, yellow,
 } from './lib.mjs';
 import { editTracking } from './tracking.mjs';
@@ -318,25 +318,27 @@ async function ensureWorkflowScope() {
 // ---------------------------------------------------------------- 6. First page + GitHub Pages
 // Every part here is safe to repeat: the page, commit, repo and push are skipped when already done.
 step(6, TOTAL, 'Landing page');
+let firstPage = '';
 if (!listPages().length) {
   const service = await ask('Tên dịch vụ cho trang đầu tiên (vd. Ceramic Coating, bỏ trống để làm sau)', {
     env: 'SETUP_SERVICE',
   });
   if (service) {
     const phone = await ask('Số điện thoại hiện dưới form (bỏ trống nếu không có)', { env: 'SETUP_PHONE' });
-    createPage(slug(service), service, phone, brand);
-    ok(`Đã tạo sites/${slug(service)}/`);
+    firstPage = slug(service);
+    createPage(firstPage, service, phone, brand);
+    ok(`Đã tạo sites/${firstPage}/`);
   }
 }
-// Head tracking code (Google tag, GTM, Meta Pixel...): opens a page with input boxes, like GHL.
+// Head tracking code (Google tag, GTM, Meta Pixel...), each landing page its own: opens a page with
+// input boxes, like GHL.
 syncHeadCode();
 if (listPages().length) {
-  const has = Boolean(readHeadCode());
-  const editIt = await confirm(
-    has ? 'Sửa mã tracking trong <head> (Google, Facebook Pixel, GHL...)?' : 'Thêm mã tracking vào <head> (Google, Facebook Pixel, GHL...)?',
-    { def: false, env: 'SETUP_TRACKING' },
-  );
-  if (editIt) await editTracking();
+  const editIt = await confirm('Thêm/sửa mã tracking riêng cho từng trang (Google, Facebook Pixel, GHL...)?', {
+    def: false,
+    env: 'SETUP_TRACKING',
+  });
+  if (editIt) await editTracking({ page: firstPage || undefined });
   else console.log(dim(`    Làm sau bằng: npm run tracking`));
 }
 writeSiteIndex();
@@ -418,7 +420,7 @@ if (workerUrl) console.log(`  Worker:         ${workerUrl}`);
 console.log(`
   Việc tiếp theo:
     ${bold('npm run new-page')}   thêm landing page (mỗi trang một link)
-    ${bold('npm run tracking')}   thêm/sửa mã tracking trong <head> (Google, Pixel, GHL...)
+    ${bold('npm run tracking')}   thêm/sửa mã tracking riêng từng trang (Google, Pixel, GHL...)
     ${bold('npm run dev')}        xem thử trên máy: http://localhost:8000
     ${bold('git add -A && git commit -m "..." && git push')}   đưa trang mới lên mạng
   Trong GHL: bật Settings › Objects › Opportunities › Allow Multiple Opportunities per Contact.
