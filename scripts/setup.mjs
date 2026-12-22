@@ -16,9 +16,10 @@ import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'nod
 import path from 'node:path';
 import {
   NPM, PATHS, ROOT, ask, askSecret, bold, choose, closeReader, confirm, createPage, cyan, dim, fail, ghl,
-  listPages, ok, p, quiet, readDevVars, readState, readToml, run, setFailHint, setWorkerUrl, slug, step,
-  tomlGet, tomlSet, warn, writeDevVar, writeSiteIndex, writeState, yellow,
+  listPages, ok, p, quiet, readDevVars, readHeadCode, readState, readToml, run, setFailHint, setWorkerUrl, slug,
+  step, syncHeadCode, tomlGet, tomlSet, warn, writeDevVar, writeSiteIndex, writeState, yellow,
 } from './lib.mjs';
+import { editTracking } from './tracking.mjs';
 import { checkNodeForWrangler, checkWorker, cloudflareAccount, deployWorker, putSecret } from './cloudflare.mjs';
 
 const args = process.argv.slice(2);
@@ -327,6 +328,17 @@ if (!listPages().length) {
     ok(`Đã tạo sites/${slug(service)}/`);
   }
 }
+// Head tracking code (Google tag, GTM, Meta Pixel...): opens a page with input boxes, like GHL.
+syncHeadCode();
+if (listPages().length) {
+  const has = Boolean(readHeadCode());
+  const editIt = await confirm(
+    has ? 'Sửa mã tracking trong <head> (Google, Facebook Pixel, GHL...)?' : 'Thêm mã tracking vào <head> (Google, Facebook Pixel, GHL...)?',
+    { def: false, env: 'SETUP_TRACKING' },
+  );
+  if (editIt) await editTracking();
+  else console.log(dim(`    Làm sau bằng: npm run tracking`));
+}
 writeSiteIndex();
 closeReader();
 
@@ -406,6 +418,7 @@ if (workerUrl) console.log(`  Worker:         ${workerUrl}`);
 console.log(`
   Việc tiếp theo:
     ${bold('npm run new-page')}   thêm landing page (mỗi trang một link)
+    ${bold('npm run tracking')}   thêm/sửa mã tracking trong <head> (Google, Pixel, GHL...)
     ${bold('npm run dev')}        xem thử trên máy: http://localhost:8000
     ${bold('git add -A && git commit -m "..." && git push')}   đưa trang mới lên mạng
   Trong GHL: bật Settings › Objects › Opportunities › Allow Multiple Opportunities per Contact.

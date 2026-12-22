@@ -7,6 +7,7 @@
     "setup": "node scripts/setup.mjs",
     "new-page": "node scripts/new-page.mjs",
     "dev": "node scripts/dev.mjs",
+    "tracking": "node scripts/tracking.mjs",
     "deploy:worker": "wrangler deploy --config worker/wrangler.toml",
     "logs": "wrangler tail --config worker/wrangler.toml"
   },
